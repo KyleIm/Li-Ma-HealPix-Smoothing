@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lima-healpix-smoothing"
+version = "0.1.0"
+description = "Event-by-event spherical PSF (von Mises-Fisher) smoothing and CRPropa3 backtracking on HEALPix grids"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+authors = [
+    {name = "Kyle Im"}
+]
+dependencies = [
+    "numpy>=1.22",
+    "healpy>=1.16",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+
+[tool.setuptools.packages.find]
+include = ["cr_smoother*"]
