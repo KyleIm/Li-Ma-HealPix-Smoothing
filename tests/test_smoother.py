@@ -91,11 +91,11 @@ def test_degrees_match_radians_for_containment_and_smoothing():
     lon = np.array([34.0, 82.0, -15.0, 125.0])
     lat = np.array([-12.0, 25.0, 4.0, 9.0])
     psi = np.array([2.16, 3.0, 4.0, 5.0])
-    sigma_deg = psi_to_sigma(psi, degrees=True)
-    sigma_rad = psi_to_sigma(np.deg2rad(psi))
-    np.testing.assert_allclose(np.deg2rad(sigma_deg), sigma_rad)
-    rad_maps = smooth_healpix_vmf(np.deg2rad(lon), np.deg2rad(lat), sigma_rad, nside=16)
-    deg_maps = smooth_healpix_vmf(lon, lat, sigma_deg, nside=16, degrees=True)
+    sigma_deg = psi_to_sigma(psi=psi, degrees=True)
+    sigma = psi_to_sigma(np.deg2rad(psi))
+    np.testing.assert_allclose(np.deg2rad(sigma_deg), sigma)
+    rad_maps = smooth_healpix_vmf(np.deg2rad(lon), np.deg2rad(lat), sigma, nside=16)
+    deg_maps = smooth_healpix_vmf(lon=lon, lat=lat, sigma=sigma_deg, nside=16, degrees=True)
     np.testing.assert_allclose(deg_maps, rad_maps, rtol=1e-12, atol=1e-15)
 
 
@@ -107,13 +107,13 @@ def test_backtracking_and_pipeline_degrees_match_radians():
     lat = np.array([-5.0, 12.0])
     field = cr.UniformMagneticField(cr.Vector3d(0.0))
     rad = backtrack_galactic(np.deg2rad(lon), np.deg2rad(lat), 10.0, field=field)
-    deg = backtrack_galactic(lon, lat, 10.0, field=field, degrees=True)
+    deg = backtrack_galactic(lon=lon, lat=lat, energy_eev=10.0, field=field, degrees=True)
     np.testing.assert_allclose(np.deg2rad(deg), rad, atol=1e-12)
     pipeline_rad = backtrack_and_smooth(
         np.deg2rad(lon), np.deg2rad(lat), 10.0, np.deg2rad(3.0), nside=16, field=field
     )
     pipeline_deg = backtrack_and_smooth(
-        lon, lat, 10.0, 3.0, nside=16, field=field, degrees=True
+        lon=lon, lat=lat, energy_eev=10.0, sigma=3.0, nside=16, field=field, degrees=True
     )
     np.testing.assert_allclose(pipeline_deg[:2], pipeline_rad[:2], atol=1e-14)
     np.testing.assert_allclose(np.deg2rad(pipeline_deg[2:]), pipeline_rad[2:], atol=1e-12)
