@@ -4,7 +4,7 @@ import healpy as hp
 
 
 def psi_to_sigma(
-    psi_rad: float | np.ndarray, containment: float = 0.68, *, degrees: bool = False
+    psi: float | np.ndarray, containment: float = 0.68, *, degrees: bool = False
 ) -> float | np.ndarray:
     """Convert angular containment radius (e.g. 68% PSF psi_68) to 2D Gaussian sigma.
 
@@ -16,15 +16,15 @@ def psi_to_sigma(
     if not (0.0 < containment < 1.0):
         raise ValueError("containment must be strictly between 0 and 1.")
     factor = np.sqrt(-2.0 * np.log1p(-containment))
-    if isinstance(psi_rad, np.ndarray):
-        return np.asarray(psi_rad, dtype=np.float64) / factor
-    return float(psi_rad / factor)
+    if isinstance(psi, np.ndarray):
+        return np.asarray(psi, dtype=np.float64) / factor
+    return float(psi / factor)
 
 
 def smooth_healpix_vmf(
-    lon_rad: np.ndarray,
-    lat_rad: np.ndarray,
-    sigma_rad: float | np.ndarray,
+    lon: np.ndarray,
+    lat: np.ndarray,
+    sigma: float | np.ndarray,
     nside: int = 128,
     weights: np.ndarray | None = None,
     truncate_sigma: float = 5.0,
@@ -37,17 +37,17 @@ def smooth_healpix_vmf(
 
     Parameters
     ----------
-    lon_rad, lat_rad : array-like of shape (N,)
-        Longitude (Galactic l or Equatorial RA) and latitude (Galactic b or Dec) in radians.
-        Latitude must lie in [-pi/2, pi/2].
-    sigma_rad : float or array-like of shape (N,)
-        Per-event or global angular resolution parameter sigma in radians.
+    lon, lat : array-like of shape (N,)
+        Longitude (Galactic l or Equatorial RA) and latitude (Galactic b or Dec).
+        Latitude must lie in [-pi/2, pi/2] radians or [-90, 90] degrees.
+    sigma : float or array-like of shape (N,)
+        Per-event or global angular resolution parameter in the selected angular unit.
     nside : int
         Target HEALPix nside (RING ordering).
     weights : array-like of shape (N,), optional
         Per-event weights (defaults to 1.0 per event).
     truncate_sigma : float
-        Query disc truncation radius in multiples of sigma_rad (default 5.0).
+        Query disc truncation radius in multiples of sigma (default 5.0).
     min_sigma_over_pix : float
         If pixel resolution exceeds sigma / min_sigma_over_pix, supersample on a finer NESTED grid.
     super_factor : int
@@ -66,20 +66,20 @@ def smooth_healpix_vmf(
     if super_factor < 1 or (super_factor & (super_factor - 1)) != 0:
         raise ValueError("super_factor must be a positive power of 2 (e.g., 1, 2, 4, 8).")
 
-    lon = np.asarray(lon_rad, dtype=np.float64)
-    lat = np.asarray(lat_rad, dtype=np.float64)
+    lon = np.asarray(lon, dtype=np.float64)
+    lat = np.asarray(lat, dtype=np.float64)
     if degrees:
         lon, lat = np.deg2rad(lon), np.deg2rad(lat)
-        sigma_rad = np.deg2rad(sigma_rad)
+        sigma = np.deg2rad(sigma)
     n_events = lon.size
     if lon.ndim != 1 or lat.shape != lon.shape:
-        raise ValueError("lon_rad and lat_rad must have the same length.")
+        raise ValueError("lon and lat must be one-dimensional arrays of equal length.")
     if np.any((lat < -0.5 * np.pi - 1e-12) | (lat > 0.5 * np.pi + 1e-12)):
-        raise ValueError("lat_rad must be within [-pi/2, pi/2].")
+        raise ValueError("lat must be within [-pi/2, pi/2].")
 
-    sigmas = np.broadcast_to(np.asarray(sigma_rad, dtype=np.float64), (n_events,))
+    sigmas = np.broadcast_to(np.asarray(sigma, dtype=np.float64), (n_events,))
     if np.any(sigmas <= 0.0):
-        raise ValueError("All sigma_rad values must be strictly positive.")
+        raise ValueError("All sigma values must be strictly positive.")
 
     ev_weights = (
         np.ones(n_events, dtype=np.float64)
@@ -87,7 +87,7 @@ def smooth_healpix_vmf(
         else np.asarray(weights, dtype=np.float64)
     )
     if ev_weights.shape != lon.shape:
-        raise ValueError("weights must have the same length as lon_rad.")
+        raise ValueError("weights must have the same length as lon.")
 
     npix = hp.nside2npix(nside)
     skymap = np.zeros(npix, dtype=np.float64)

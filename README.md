@@ -2,6 +2,10 @@
 
 Lightweight Python library for **event-by-event spherical Point Spread Function (PSF) smoothing** on equal-area **HEALPix** sky maps using only `numpy`, `healpy`, and (optionally) `CRPropa3` for Galactic magnetic field (JF12) backtracking.
 
+![Demo Comparison](docs/demo_comparison.png)
+
+Regenerate the figure with `python examples/generate_demo_figure.py` after installing the dev dependencies.
+
 ## Motivation & Mathematical Background
 
 When cosmic-ray event statistics are limited, increasing HEALPix resolution (`nside`) leads to sparse integer counts, whereas coarse bins sacrifice angular resolution. Smoothing discrete arrival directions by each event's angular uncertainty ($\sigma_i$, combining detector resolution and magnetic-field deflection uncertainty) produces a continuous fractional-count sky map.
@@ -59,7 +63,7 @@ z_map = weighted_lima_significance(sig_map, sig_var, bkg_map, bkg_var, alpha=1.0
 
 # 4. Optional: Backtrack protons in JF12 via CRPropa3 + smooth in one step
 bt_map, bt_var, bt_l, bt_b = backtrack_and_smooth(
-    obs_l_deg, obs_b_deg, energy_eev, sigma_rad=sigma, nside=128, degrees=True
+    obs_l_deg, obs_b_deg, energy_eev, sigma=sigma, nside=128, degrees=True
 )
 ```
 

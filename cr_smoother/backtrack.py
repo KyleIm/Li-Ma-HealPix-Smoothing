@@ -4,8 +4,8 @@ from .smoother import smooth_healpix_vmf
 
 
 def backtrack_galactic(
-    lon_rad: np.ndarray,
-    lat_rad: np.ndarray,
+    lon: np.ndarray,
+    lat: np.ndarray,
     energy_eev: float | np.ndarray,
     mass_a: int = 1,
     charge_z: int = 1,
@@ -33,12 +33,12 @@ def backtrack_galactic(
             "CRPropa3 (`crpropa`) is required for Galactic backtracking."
         ) from exc
 
-    lon = np.asarray(lon_rad, dtype=np.float64)
-    lat = np.asarray(lat_rad, dtype=np.float64)
+    lon = np.asarray(lon, dtype=np.float64)
+    lat = np.asarray(lat, dtype=np.float64)
     if degrees:
         lon, lat = np.deg2rad(lon), np.deg2rad(lat)
     if lon.ndim != 1 or lat.shape != lon.shape:
-        raise ValueError("lon_rad and lat_rad must have the same length.")
+        raise ValueError("lon and lat must be one-dimensional arrays of equal length.")
     energies = np.broadcast_to(np.asarray(energy_eev, dtype=np.float64), lon.shape)
 
     if field is None:
@@ -80,10 +80,10 @@ def backtrack_galactic(
 
 
 def backtrack_and_smooth(
-    lon_rad: np.ndarray,
-    lat_rad: np.ndarray,
+    lon: np.ndarray,
+    lat: np.ndarray,
     energy_eev: float | np.ndarray,
-    sigma_rad: float | np.ndarray,
+    sigma: float | np.ndarray,
     nside: int = 128,
     weights: np.ndarray | None = None,
     *,
@@ -92,9 +92,9 @@ def backtrack_and_smooth(
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """Backtrack and smooth with all input and output angles in the selected unit."""
     bt_lon, bt_lat = backtrack_galactic(
-        lon_rad, lat_rad, energy_eev, degrees=degrees, **backtrack_kwargs
+        lon, lat, energy_eev, degrees=degrees, **backtrack_kwargs
     )
     skymap, var_map = smooth_healpix_vmf(
-        bt_lon, bt_lat, sigma_rad=sigma_rad, nside=nside, weights=weights, degrees=degrees
+        bt_lon, bt_lat, sigma=sigma, nside=nside, weights=weights, degrees=degrees
     )
     return skymap, var_map, bt_lon, bt_lat
