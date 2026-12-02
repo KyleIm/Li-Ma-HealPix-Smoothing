@@ -121,4 +121,92 @@ Each target has an integer count $n_j=\sum_i w_{ij}$. Neighboring windows can ov
 | $\eta(\chi_{\mathrm{opt}})$ | Containment at the numerical optimum, 71.53% |
 | $w_{ij},\,n_j$ | Binary event membership and the resulting target count |
 
+## 9. Energy-Dependent Target Radii and Detector Angular Resolution
+
+Auger §3.2 reports **median** target radii across the search region, with modest declination dependence as well as energy dependence. The representative detector widths below are inferred using the paper's rounded conversion $\sigma_{\mathrm{rep}}=\chi_{\mathrm{median}}/1.59$. [Auger (2012), §3.2](https://arxiv.org/abs/1211.4901)
+
+| Energy selection (EeV) | Published median $\chi$ | Inferred $\sigma_{\mathrm{rep}}$ |
+| --- | ---: | ---: |
+| $1\le E<2$ | 1.36° | 0.855° |
+| $2\le E<3$ | 1.02° | 0.642° |
+| $E\ge3$ | 0.69° | 0.434° |
+| $E\ge1$ | 1.23° | 0.774° |
+
+Here $\sigma$ is the Gaussian standard deviation per tangent-plane axis, $\psi=1.5096\sigma$ is the 68% containment radius, and $\chi$ is the optimized top-hat radius. The inferred $\sigma_{\mathrm{rep}}$ summarizes an energy selection and does not measure an individual event's uncertainty.
+
+A first approximation uses $\chi(\Delta E,\delta)\approx\chi_{\mathrm{median}}(\Delta E)$ at all declinations. The original analysis used $\chi=\chi(\Delta E,\delta)$, so this approximation does not reproduce its target-by-target windows. The same $\sigma_{\mathrm{rep}}$ can serve as a common detector-width input for comparing Method A and Method B.
+
+## 10. Approximate Reconstruction of Declination-Dependent Target Radii
+
+Figure 1 shows the simulated expected background count per target, $b$, averaged over target centers in 3° declination bands. Figure 2 shows the directional exposure $\mathcal E$ averaged in the same bands. Section 3.6 defines $\mathcal E=b/(\Omega I)$, where $\mathcal E$ is in $\mathrm{km^2\,yr}$, $\Omega$ is the target solid angle in steradians, and $I$ is the cosmic-ray intensity integrated over the selection in $\mathrm{km^{-2}\,sr^{-1}\,yr^{-1}}$. [Auger (2012), §§3.3, 3.6 and Figures 1–2](https://arxiv.org/abs/1211.4901)
+
+Solving for $\Omega=b/(\mathcal E I)$ and using $\Omega=2\pi(1-\cos\chi)$ gives
+
+$$\chi(\Delta E,\delta)=\arccos\left[1-\frac{b(\Delta E,\delta)}{2\pi\mathcal E(\Delta E,\delta)I(\Delta E)}\right]
+\simeq\sqrt{\frac{b(\Delta E,\delta)}{\pi\mathcal E(\Delta E,\delta)I(\Delta E)}}.$$
+
+These cap equations use radians. The tables report radii in degrees.
+
+### Digitized Figure 1 and Figure 2 values
+
+The original arXiv PDF embeds raster plots. The [digitized background and exposure table](auger_2012_digitized.csv) preserves their recovered values for all four selections in the 35 three-degree bands from −90° to +15°. Each plateau was sampled near its band midpoint, by color, using the native raster. From the top-left plot origins, the vertical calibrations are $\log_{10} b=3-4(y-99)/741$ and $\mathcal E=6000(847-y)/747$, where $y$ increases downwards in native pixels. A conservative line-reading uncertainty of ±2 pixels corresponds to approximately ±2.5% in $b$ and ±16 $\mathrm{km^2\,yr}$ in exposure. This excludes uncertainties in the published analysis. Empty fields indicate unresolvable red plateaus in Figure 2 where the ≥3 EeV and 2–3 EeV traces overlap or nearly overlap. No values were interpolated.
+
+### Normalize to the published medians
+
+The absolute route requires $I(\Delta E)=\int_{\Delta E}J(E)\,dE$. The spectrum proceedings cited by Auger describe the combined spectrum, but an absolute normalization matching the neutron analysis across all four selections was not verified. The table therefore uses the relative shape $q=\sqrt{b/\mathcal E}$ and $\chi_{\mathrm{est}}=C_{\Delta E}q$. [Salamida (2011), ICRC proceedings](https://galprop.stanford.edu/elibrary/icrc/2011/papers/HE1.3/icrc0893.pdf)
+
+Assuming the published medians are over HEALPix target centers, each available band is weighted by $\sin\delta_{\mathrm{upper}}-\sin\delta_{\mathrm{lower}}$, proportional to its sky area. The scale is the published median divided by the weighted median of the available $q$ values. Missing bands are excluded for that selection only. The resulting scales in table order are 8.0368, 20.1511, 22.6116, and 7.1004 in degrees per unit of $q$. The reconstructed weighted medians are 1.36°, 1.02°, 0.69°, and 1.23° by construction. Their agreement is a normalization check. This scaling is a repository reconstruction.
+
+### Repository-derived effective radii
+
+Estimated $\chi$ values in degrees. A dash indicates unavailable input. The [complete reconstruction table](auger_2012_reconstructed.csv) includes $\sigma_{\mathrm{est}}=\chi_{\mathrm{est}}/1.59$ and $\psi_{\mathrm{est}}=1.5096\sigma_{\mathrm{est}}$.
+
+| Declination band | 1–2 EeV | 2–3 EeV | ≥3 EeV | ≥1 EeV |
+| --- | ---: | ---: | ---: | ---: |
+| [-90°, -87°) | 0.957 | 0.653 | 0.409 | 0.848 |
+| [-87°, -84°) | 0.991 | 0.683 | 0.427 | 0.880 |
+| [-84°, -81°) | 1.043 | 0.717 | 0.457 | 0.925 |
+| [-81°, -78°) | 1.085 | 0.760 | 0.487 | 0.968 |
+| [-78°, -75°) | 1.129 | 0.796 | 0.515 | 1.002 |
+| [-75°, -72°) | 1.165 | 0.834 | — | 1.044 |
+| [-72°, -69°) | 1.209 | 0.871 | 0.569 | 1.083 |
+| [-69°, -66°) | 1.248 | 0.903 | 0.591 | 1.117 |
+| [-66°, -63°) | 1.278 | 0.939 | 0.615 | 1.152 |
+| [-63°, -60°) | 1.309 | 0.970 | 0.635 | 1.180 |
+| [-60°, -57°) | 1.345 | 0.997 | 0.661 | 1.209 |
+| [-57°, -54°) | 1.371 | 1.020 | 0.679 | 1.230 |
+| [-54°, -51°) | 1.393 | 1.038 | 0.696 | 1.253 |
+| [-51°, -48°) | 1.414 | 1.059 | 0.708 | 1.279 |
+| [-48°, -45°) | 1.429 | 1.079 | 0.725 | 1.293 |
+| [-45°, -42°) | 1.442 | 1.089 | 0.734 | 1.304 |
+| [-42°, -39°) | 1.447 | 1.106 | 0.746 | 1.320 |
+| [-39°, -36°) | 1.457 | 1.106 | 0.746 | 1.321 |
+| [-36°, -33°) | 1.459 | 1.118 | 0.747 | 1.327 |
+| [-33°, -30°) | 1.461 | 1.111 | 0.749 | 1.317 |
+| [-30°, -27°) | 1.453 | 1.108 | 0.740 | 1.314 |
+| [-27°, -24°) | 1.445 | 1.094 | 0.725 | 1.291 |
+| [-24°, -21°) | 1.420 | 1.069 | 0.700 | 1.280 |
+| [-21°, -18°) | 1.397 | 1.049 | 0.695 | 1.273 |
+| [-18°, -15°) | 1.386 | 1.043 | 0.690 | 1.254 |
+| [-15°, -12°) | 1.360 | 1.024 | 0.678 | 1.236 |
+| [-12°, -9°) | 1.341 | 1.000 | 0.658 | 1.201 |
+| [-9°, -6°) | 1.298 | 0.965 | 0.644 | 1.168 |
+| [-6°, -3°) | 1.270 | 0.930 | 0.612 | 1.150 |
+| [-3°, 0°) | 1.245 | 0.912 | 0.581 | 1.116 |
+| [0°, 3°) | 1.195 | 0.867 | — | 1.073 |
+| [3°, 6°) | 1.150 | 0.821 | 0.546 | 1.031 |
+| [6°, 9°) | 1.109 | 0.794 | — | 1.001 |
+| [9°, 12°) | 1.067 | 0.755 | — | 0.953 |
+| [12°, 15°) | 1.034 | 0.715 | 0.464 | 0.919 |
+
+### Limitations
+
+- The figures show band averages. The ratio of these averages need not recover the average or median target radius within a band.
+- Auger approximated its windows with fine HEALPix pixels. These estimates describe effective circular radii and also inherit raster digitization uncertainty. [Auger (2012), §3.7](https://arxiv.org/abs/1211.4901)
+- The estimates are for energy selections. They do not specify a continuous event-level energy dependence. The cumulative $E\ge1$ EeV selection overlaps the other three selections.
+
+## 11. Future detector calibration
+
+The underlying detector width $\sigma_{\mathrm{det}}(E,\theta_z)$ describes directional uncertainty as a function of event energy and local zenith angle. The effective width $\sigma_{\mathrm{eff}}(\Delta E,\delta)$ describes a selected population at a celestial target after accounting for the zenith-angle distribution, energy distribution, and detector response. These dependences need not be separable. A mixture of PSFs generally has a different containment curve from a single Gaussian formed by averaging their widths. More accurate calibration requires Auger angular-resolution calibration tables or event-by-event directional reconstruction uncertainties, followed by combining the resulting directional responses for each selected population. [Bonifazi (2009)](https://arxiv.org/abs/0901.3138) · [Auger surface-detector reconstruction (2020)](https://arxiv.org/abs/2007.09035)
+
 [Back to the framework overview](../../README.md)
