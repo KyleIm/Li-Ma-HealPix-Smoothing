@@ -30,20 +30,14 @@ $$p_{1\mathrm{D}}(\theta)\,d\theta = \underbrace{\left[\frac{1}{2\pi\sigma^2}\ex
 
 At the exact summit ($\theta = 0$), the mountain is highest, **but a circle of radius zero has zero circumference ($2\pi\theta = 0$)**, so the ring area vanishes.
 
-Understanding this distinction unlocks **two valid ways** to search for point sources on a high-resolution sky grid:
+### Method A and Method B
 
-1. **Method A — Circular Fence / Top-Hat Counting (Auger 2012 Approach):**
-   Integrate $p_{1\mathrm{D}}(\theta)$ from $0$ out to a circular window radius $\chi$ to find the fraction of source events captured inside the circle:
-   $$\eta(\chi) = \int_0^\chi p_{1\mathrm{D}}(\theta)\,d\theta = 1 - \exp\!\left(-\frac{\chi^2}{2\sigma^2}\right)$$
-   * Setting $\eta(\psi) = 0.68$ defines the standard 68% angular containment radius **$\psi = 1.515\,\sigma$**.
-   * Maximizing signal-to-background noise $\eta(\chi)/\chi$ yields the optimal Top-Hat search radius **$\chi_{\mathrm{opt}} = 1.585\,\sigma \approx 1.05\,\psi$**, which encloses **$\eta = 71.8\%$** of the mountain.
-   * You place a dense grid of target centers on the sky (e.g., `nside = 128`) and count **integer events** falling inside radius $\chi_{\mathrm{opt}}$ around each target.
+- **Method A — Top-hat counting** gives each event inside a circular search window one count. The usual small-angle, background-dominated optimum is $\chi\approx 1.585\,\sigma$. [Method A guide](docs/method_a/README.md)
+- **Method B — Continuous PSF smoothing** distributes each event across equal-area HEALPix pixels using a spherical vMF kernel. [Method B guide](docs/method_b/README.md)
 
-2. **Method B — Continuous 2D Mountain Smoothing on Equal-Area Pixels (This Framework's Extension):**
-   Every HEALPix pixel at a given `nside` **already has the exact same solid-angle area $\Delta\Omega$**. Therefore, to spread each event smoothly across nearby pixels as fractional counts, you must evaluate the **2D mountain height per steradian**, not $p_{1\mathrm{D}}(\theta)$ (evaluating $p_{1\mathrm{D}}$ on pixels double-counts the ring factor $\theta$ and digs an artificial crater at $\theta = 0$).
-   On the curved sphere $S^2$, the exact spherical generalization of the 2D Gaussian mountain is the **von Mises–Fisher (vMF)** distribution:
-   $$f_{\mathrm{vMF}}(\theta; \kappa) = \frac{\kappa}{4\pi\sinh\kappa}\exp(\kappa\cos\theta), \qquad \kappa = \frac{1}{\sigma^2}$$
-   which peaks strictly at $\theta = 0$, handles wide deflection uncertainties without flat-sky distortion, and sums to **exactly $1.0$ event** across each event's footprint ($\sum_j w_{ij} = 1$).
+![Peak-normalized top-hat and Gaussian-style PSF weights versus angular distance](docs/figures/method_a_vs_method_b.png)
+
+Both curves peak at 1 for comparison. The Gaussian-style curve illustrates the narrow-angle shape of the spherical kernel. To regenerate the figure, run `python examples/generate_method_comparison.py` with the dev dependencies installed.
 
 ---
 
